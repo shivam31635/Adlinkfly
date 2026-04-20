@@ -74,7 +74,13 @@ app.use('/settings', require('./routes/settings'));
 app.use('/admin', require('./routes/admin'));
 app.use('/', require('./routes/redirect')); // must be last
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`🚀 Server: http://localhost:${PORT}`);
-});
+// For local dev
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => {
+    console.log(`🚀 Server: http://localhost:${PORT}`);
+  });
+}
+
+// Vercel serverless export
+module.exports = app;
