@@ -19,12 +19,12 @@
                     <%= link.shortCode %>
                   </a>
                 </td>
-                <td><%= link.user ? link.user.username : 'Deleted' %></td>
+                <td><%= link.userInfo ? link.userInfo.username : 'Deleted' %></td>
                 <td class="text-truncate" style="max-width:200px;" title="<%= link.originalUrl %>">
                   <%= link.originalUrl %>
                 </td>
                 <td><span class="badge badge-info"><%= link.totalViews %></span></td>
-                <td class="text-success">$<%= link.earnings.toFixed(4) %></td>
+                <td class="text-success">$<%= (link.earnings||0).toFixed(4) %></td>
                 <td><%= new Date(link.createdAt).toLocaleDateString() %></td>
               </tr>
             <% }) %>

@@ -1,23 +1,31 @@
-const mongoose = require('mongoose');
+const { getDb } = require('./firebase');
 
-const settingsSchema = new mongoose.Schema({
-  siteName:       { type: String, default: 'AdLinkFly' },
-  siteUrl:        { type: String, default: 'http://localhost:3000' },
-  cpmRate:        { type: Number, default: 0.40 },
-  minWithdrawal:  { type: Number, default: 5 },
-  referralRate:   { type: Number, default: 20 },
-  adScript:       { type: String, default: '' },
-  announcement:   { type: String, default: '' },
-  maintenanceMode:{ type: Boolean, default: false },
-});
+const Settings = {
+  async getSettings() {
+    const snap = await getDb().ref('settings').once('value');
+    if (snap.val()) return snap.val();
 
-// Singleton pattern
-settingsSchema.statics.getSettings = async function() {
-  let settings = await this.findOne();
-  if (!settings) {
-    settings = await this.create({});
+    // Create defaults
+    const defaults = {
+      siteName: 'AdLinkFly',
+      siteUrl: process.env.SITE_URL || 'http://localhost:3000',
+      cpmRate: 0.40,
+      minWithdrawal: 5,
+      referralRate: 20,
+      adScript: '',
+      announcement: '',
+      maintenanceMode: false,
+      updatedAt: Date.now()
+    };
+    await getDb().ref('settings').set(defaults);
+    return defaults;
+  },
+
+  async update(data) {
+    data.updatedAt = Date.now();
+    await getDb().ref('settings').update(data);
+    return data;
   }
-  return settings;
 };
 
-module.exports = mongoose.model('Settings', settingsSchema);
+module.exports = Settings;

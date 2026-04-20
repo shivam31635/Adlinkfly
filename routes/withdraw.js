@@ -6,13 +6,13 @@ const User = require('../models/User');
 
 router.get('/', requireAuth, async (req, res) => {
   try {
-    const withdrawals = await Withdrawal.find({ user: req.user._id }).sort({ createdAt: -1 });
+    const withdrawals = await Withdrawal.findByUser(req.user._id);
     const minWithdrawal = parseFloat(process.env.MIN_WITHDRAWAL) || 5;
     res.render('withdraw', {
       title: 'Withdraw',
       withdrawals,
       minWithdrawal,
-      balance: req.user.balance.toFixed(4)
+      balance: (req.user.balance || 0).toFixed(4)
     });
   } catch (err) {
     req.flash('error', 'Failed to load');
@@ -30,7 +30,7 @@ router.post('/', requireAuth, async (req, res) => {
       req.flash('error', `Minimum withdrawal is $${minWithdrawal}`);
       return res.redirect('/withdraw');
     }
-    if (req.user.balance < amt) {
+    if ((req.user.balance || 0) < amt) {
       req.flash('error', 'Insufficient balance');
       return res.redirect('/withdraw');
     }

@@ -6,30 +6,28 @@ const Click = require('../models/Click');
 const Withdrawal = require('../models/Withdrawal');
 const Settings = require('../models/Settings');
 
-// Admin middleware
 const requireAdmin = async (req, res, next) => {
   if (!req.session.userId) return res.redirect('/login');
-  if (!req.user || !req.user.isAdmin) {
-    return res.status(403).send('Access denied');
-  }
+  if (!req.user || !req.user.isAdmin) return res.status(403).send('Access denied');
   next();
 };
 
-// Admin Dashboard
+// Dashboard
 router.get('/', requireAdmin, async (req, res) => {
   try {
     const totalUsers    = await User.countDocuments();
     const totalLinks    = await Link.countDocuments();
     const totalClicks   = await Click.countDocuments();
-    const totalEarnings = await Click.aggregate([{ $group: { _id: null, total: { $sum: '$earnings' } } }]);
-    const pendingWithdrawals = await Withdrawal.countDocuments({ status: 'pending' });
-    const recentUsers = await User.find().sort({ createdAt: -1 }).limit(5);
+    const totalEarnings = await Click.getTotalEarnings();
+    const pendingWithdrawals = await Withdrawal.countByStatus('pending');
+    const recentUsersRaw = await User.findAll({}, 'createdAt', -1, 0, 5);
+    const recentUsers = Array.isArray(recentUsersRaw) ? recentUsersRaw : (recentUsersRaw._users || []);
 
     res.render('admin/dashboard', {
       layout: 'layouts/admin',
       title: 'Admin Dashboard',
       totalUsers, totalLinks, totalClicks,
-      totalEarnings: totalEarnings[0] ? totalEarnings[0].total.toFixed(4) : '0.0000',
+      totalEarnings: totalEarnings.toFixed(4),
       pendingWithdrawals,
       recentUsers
     });
@@ -45,20 +43,22 @@ router.get('/users', requireAdmin, async (req, res) => {
     const page = parseInt(req.query.page) || 1;
     const limit = 20;
     const search = req.query.search || '';
-    const query = search ? {
+    const filter = search ? {
       $or: [
-        { username: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } }
+        { username: { $regex: search } },
+        { email: { $regex: search } }
       ]
     } : {};
 
-    const total = await User.countDocuments(query);
-    const users = await User.find(query).sort({ createdAt: -1 }).skip((page-1)*limit).limit(limit);
+    const total = await User.countDocuments(filter);
+    const usersRaw = await User.findAll(filter, 'createdAt', -1, (page - 1) * limit, limit);
+    const users = Array.isArray(usersRaw) ? usersRaw : (usersRaw._users || []);
 
     res.render('admin/users', {
       layout: 'layouts/admin',
       title: 'Manage Users',
-      users, search,
+      users,
+      search,
       currentPage: page,
       totalPages: Math.ceil(total / limit)
     });
@@ -74,7 +74,7 @@ router.post('/users/:id/toggle', requireAdmin, async (req, res) => {
     const user = await User.findById(req.params.id);
     if (!user) { req.flash('error', 'User not found'); return res.redirect('/admin/users'); }
     user.isActive = !user.isActive;
-    await user.save();
+    await User.save(user);
     req.flash('success', `User ${user.isActive ? 'activated' : 'suspended'}`);
     res.redirect('/admin/users');
   } catch (err) {
@@ -88,13 +88,9 @@ router.post('/users/:id/delete', requireAdmin, async (req, res) => {
   try {
     const user = await User.findById(req.params.id);
     if (!user) { req.flash('error', 'User not found'); return res.redirect('/admin/users'); }
-    const links = await Link.find({ user: user._id });
-    for (const link of links) {
-      await Click.deleteMany({ link: link._id });
-    }
-    await Link.deleteMany({ user: user._id });
-    await Withdrawal.deleteMany({ user: user._id });
-    await user.deleteOne();
+    await Link.deleteByUser(user._id);
+    await Withdrawal.deleteByUser(user._id);
+    await User.deleteById(user._id);
     req.flash('success', 'User deleted');
     res.redirect('/admin/users');
   } catch (err) {
@@ -107,14 +103,13 @@ router.post('/users/:id/delete', requireAdmin, async (req, res) => {
 router.get('/withdrawals', requireAdmin, async (req, res) => {
   try {
     const status = req.query.status || 'pending';
-    const withdrawals = await Withdrawal.find({ status })
-      .populate('user', 'username email')
-      .sort({ createdAt: -1 });
+    const withdrawals = await Withdrawal.findByStatus(status);
 
     res.render('admin/withdrawals', {
       layout: 'layouts/admin',
       title: 'Withdrawal Requests',
-      withdrawals, status
+      withdrawals,
+      status
     });
   } catch (err) {
     req.flash('error', 'Failed to load');
@@ -130,15 +125,13 @@ router.post('/withdrawals/:id/:action', requireAdmin, async (req, res) => {
     if (!w) { req.flash('error', 'Not found'); return res.redirect('/admin/withdrawals'); }
 
     if (action === 'approve') {
-      w.status = 'approved';
+      await Withdrawal.updateStatus(w._id, 'approved');
       req.flash('success', 'Withdrawal approved');
     } else if (action === 'reject') {
-      w.status = 'rejected';
-      // Refund balance
+      await Withdrawal.updateStatus(w._id, 'rejected');
       await User.findByIdAndUpdate(w.user, { $inc: { balance: w.amount } });
       req.flash('success', 'Withdrawal rejected and balance refunded');
     }
-    await w.save();
     res.redirect('/admin/withdrawals');
   } catch (err) {
     req.flash('error', 'Failed');
@@ -151,17 +144,20 @@ router.get('/links', requireAdmin, async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
     const limit = 20;
-    const links = await Link.find()
-      .populate('user', 'username')
-      .sort({ createdAt: -1 })
-      .skip((page-1)*limit)
-      .limit(limit);
+    const links = await Link.findAll((page - 1) * limit, limit);
     const total = await Link.countDocuments();
+
+    // Populate user info
+    for (const link of links) {
+      const user = await User.findById(link.user);
+      link.userInfo = user ? { username: user.username } : null;
+    }
 
     res.render('admin/links', {
       layout: 'layouts/admin',
       title: 'All Links',
-      links, currentPage: page,
+      links,
+      currentPage: page,
       totalPages: Math.ceil(total / limit),
       siteUrl: process.env.SITE_URL || 'http://localhost:3000'
     });
@@ -171,7 +167,7 @@ router.get('/links', requireAdmin, async (req, res) => {
   }
 });
 
-// Settings
+// Settings GET
 router.get('/settings', requireAdmin, async (req, res) => {
   try {
     const settings = await Settings.getSettings();
@@ -186,17 +182,17 @@ router.get('/settings', requireAdmin, async (req, res) => {
   }
 });
 
+// Settings POST
 router.post('/settings', requireAdmin, async (req, res) => {
   try {
     const { siteName, siteUrl, cpmRate, minWithdrawal, referralRate, announcement, adScript } = req.body;
-    await Settings.findOneAndUpdate({}, {
+    await Settings.update({
       siteName, siteUrl,
       cpmRate: parseFloat(cpmRate),
       minWithdrawal: parseFloat(minWithdrawal),
       referralRate: parseFloat(referralRate),
       announcement, adScript
-    }, { upsert: true });
-
+    });
     req.flash('success', 'Settings saved!');
     res.redirect('/admin/settings');
   } catch (err) {

@@ -41,8 +41,8 @@
             <% withdrawals.forEach(w => { %>
               <tr>
                 <td>
-                  <strong><%= w.user ? w.user.username : 'Deleted' %></strong><br>
-                  <small class="text-muted"><%= w.user ? w.user.email : '' %></small>
+                  <strong><%= w.userInfo ? w.userInfo.username : 'Deleted' %></strong><br>
+                  <small class="text-muted"><%= w.userInfo ? w.userInfo.email : '' %></small>
                 </td>
                 <td class="text-success font-weight-bold">$<%= w.amount.toFixed(2) %></td>
                 <td><span class="badge badge-secondary"><%= w.method %></span></td>

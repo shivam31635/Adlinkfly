@@ -7,9 +7,7 @@ const requireAuth = (req, res, next) => {
 };
 
 const redirectIfAuth = (req, res, next) => {
-  if (req.session.userId) {
-    return res.redirect('/dashboard');
-  }
+  if (req.session.userId) return res.redirect('/dashboard');
   next();
 };
 

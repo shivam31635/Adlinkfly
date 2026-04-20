@@ -1,11 +1,23 @@
 require('dotenv').config();
-const mongoose = require('mongoose');
+const admin = require('firebase-admin');
+
+let serviceAccount;
+if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+  serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+} else {
+  serviceAccount = require('./firebase-service-account.json');
+}
+
+admin.initializeApp({
+  credential: admin.credential.cert(serviceAccount),
+  databaseURL: process.env.FIREBASE_DATABASE_URL
+});
+
 const User = require('./models/User');
 const Settings = require('./models/Settings');
 
 async function seed() {
-  await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/adlinkfly');
-  console.log('✅ Connected to MongoDB');
+  console.log('🔥 Connecting to Firebase...');
 
   // Create admin user
   const existing = await User.findOne({ email: 'admin@adlinkfly.com' });
@@ -24,9 +36,9 @@ async function seed() {
     console.log('ℹ️  Admin user already exists');
   }
 
-  // Create default settings
+  // Initialize settings
   const settings = await Settings.getSettings();
-  console.log('✅ Default settings initialized');
+  console.log('✅ Default settings initialized:');
   console.log('   CPM Rate:       $' + settings.cpmRate);
   console.log('   Min Withdrawal: $' + settings.minWithdrawal);
   console.log('   Referral Rate:  ' + settings.referralRate + '%');

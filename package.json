@@ -1,7 +1,7 @@
 {
-  "name": "adlinkfly-mongodb",
-  "version": "1.0.0",
-  "description": "AdLinkFly URL Shortener Clone with MongoDB Support",
+  "name": "adlinkfly-firebase",
+  "version": "2.0.0",
+  "description": "AdLinkFly URL Shortener — Firebase Realtime Database Edition",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
@@ -9,19 +9,19 @@
     "seed": "node seed.js"
   },
   "engines": {
-    "node": "24.x"
+    "node": "18.x"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
-    "connect-mongo": "^4.6.0",
+    "connect-session-firebase": "^2.0.0",
     "dotenv": "^16.3.1",
     "ejs": "^3.1.9",
     "express": "^4.18.2",
     "express-ejs-layouts": "^2.5.1",
     "express-flash": "^0.0.2",
     "express-session": "^1.17.3",
+    "firebase-admin": "^12.0.0",
     "method-override": "^3.0.0",
-    "mongoose": "^7.5.0",
     "moment": "^2.29.4"
   },
   "devDependencies": {

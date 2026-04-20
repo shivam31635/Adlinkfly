@@ -5,7 +5,6 @@ const Link = require('../models/Link');
 const Click = require('../models/Click');
 const { generateShortCode, isValidUrl } = require('../middleware/helpers');
 
-// All links
 router.get('/', requireAuth, async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
@@ -13,14 +12,11 @@ router.get('/', requireAuth, async (req, res) => {
     const skip = (page - 1) * limit;
     const search = req.query.search || '';
 
-    const query = { user: req.user._id };
-    if (search) query.originalUrl = { $regex: search, $options: 'i' };
+    const filter = {};
+    if (search) filter.originalUrl = { $regex: search };
 
-    const total = await Link.countDocuments(query);
-    const links = await Link.find(query)
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit);
+    const total = await Link.countByUser(req.user._id, filter);
+    const links = await Link.findAllByUser(req.user._id, filter, skip, limit);
 
     res.render('links/manage', {
       title: 'Manage Links',
@@ -37,12 +33,10 @@ router.get('/', requireAuth, async (req, res) => {
   }
 });
 
-// Create link form
 router.get('/create', requireAuth, (req, res) => {
   res.render('links/create', { title: 'Create New Link' });
 });
 
-// Create link POST
 router.post('/create', requireAuth, async (req, res) => {
   try {
     const { originalUrl, title, customCode } = req.body;
@@ -58,7 +52,6 @@ router.post('/create', requireAuth, async (req, res) => {
 
     let shortCode = customCode ? customCode.trim() : generateShortCode(6);
 
-    // Check if custom code is taken
     if (customCode) {
       const existing = await Link.findOne({ shortCode });
       if (existing) {
@@ -66,7 +59,6 @@ router.post('/create', requireAuth, async (req, res) => {
         return res.redirect('/links/create');
       }
     } else {
-      // Ensure unique
       let attempts = 0;
       while (await Link.findOne({ shortCode }) && attempts < 10) {
         shortCode = generateShortCode(6);
@@ -74,7 +66,7 @@ router.post('/create', requireAuth, async (req, res) => {
       }
     }
 
-    const link = await Link.create({
+    await Link.create({
       user: req.user._id,
       originalUrl,
       shortCode,
@@ -90,16 +82,15 @@ router.post('/create', requireAuth, async (req, res) => {
   }
 });
 
-// Delete link
 router.delete('/:id', requireAuth, async (req, res) => {
   try {
-    const link = await Link.findOne({ _id: req.params.id, user: req.user._id });
-    if (!link) {
+    const link = await Link.findById(req.params.id);
+    if (!link || link.user !== req.user._id) {
       req.flash('error', 'Link not found');
       return res.redirect('/links');
     }
-    await Click.deleteMany({ link: link._id });
-    await link.deleteOne();
+    await Click.deleteByLink(link._id);
+    await Link.deleteById(link._id);
     req.flash('success', 'Link deleted successfully');
     res.redirect('/links');
   } catch (err) {
@@ -108,18 +99,15 @@ router.delete('/:id', requireAuth, async (req, res) => {
   }
 });
 
-// Link statistics
 router.get('/:id/stats', requireAuth, async (req, res) => {
   try {
-    const link = await Link.findOne({ _id: req.params.id, user: req.user._id });
-    if (!link) {
+    const link = await Link.findById(req.params.id);
+    if (!link || link.user !== req.user._id) {
       req.flash('error', 'Link not found');
       return res.redirect('/links');
     }
 
-    const clicks = await Click.find({ link: link._id })
-      .sort({ createdAt: -1 })
-      .limit(100);
+    const clicks = await Click.findByLink(link._id, 100);
 
     res.render('links/stats', {
       title: 'Link Statistics',

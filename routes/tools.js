@@ -4,7 +4,6 @@ const { requireAuth } = require('../middleware/auth');
 const Link = require('../models/Link');
 const { generateShortCode, isValidUrl } = require('../middleware/helpers');
 
-// Quick Link page
 router.get('/quicklink', requireAuth, (req, res) => {
   res.render('tools/quicklink', {
     title: 'Quick Link',
@@ -13,7 +12,6 @@ router.get('/quicklink', requireAuth, (req, res) => {
   });
 });
 
-// Mass Shrinker
 router.get('/mass', requireAuth, (req, res) => {
   res.render('tools/mass', { title: 'Mass Shrinker', results: null });
 });
@@ -23,6 +21,7 @@ router.post('/mass', requireAuth, async (req, res) => {
     const { urls } = req.body;
     const urlList = urls.split('\n').map(u => u.trim()).filter(u => u.length > 0);
     const results = [];
+    const siteUrl = process.env.SITE_URL || 'http://localhost:3000';
 
     for (const url of urlList.slice(0, 50)) {
       if (!isValidUrl(url)) {
@@ -35,13 +34,12 @@ router.post('/mass', requireAuth, async (req, res) => {
         shortCode = generateShortCode(6);
         attempts++;
       }
-      const link = await Link.create({
+      await Link.create({
         user: req.user._id,
         originalUrl: url,
         shortCode,
         title: url.substring(0, 60)
       });
-      const siteUrl = process.env.SITE_URL || 'http://localhost:3000';
       results.push({ original: url, short: `${siteUrl}/${shortCode}`, error: null });
     }
 
@@ -52,7 +50,6 @@ router.post('/mass', requireAuth, async (req, res) => {
   }
 });
 
-// Full Page Script
 router.get('/fullpage', requireAuth, (req, res) => {
   res.render('tools/fullpage', {
     title: 'Full Page Script',
@@ -61,7 +58,6 @@ router.get('/fullpage', requireAuth, (req, res) => {
   });
 });
 
-// Developers API page
 router.get('/api', requireAuth, (req, res) => {
   res.render('tools/devapi', {
     title: 'Developers API',

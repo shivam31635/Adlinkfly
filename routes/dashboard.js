@@ -9,90 +9,41 @@ router.get('/', requireAuth, async (req, res) => {
   try {
     const userId = req.user._id;
 
-    // Summary stats
-    const links = await Link.find({ user: userId });
-    const totalViews = links.reduce((sum, l) => sum + l.totalViews, 0);
-    const totalEarnings = links.reduce((sum, l) => sum + l.earnings, 0);
+    // All user links
+    const links = await Link.findAllByUser(userId, {}, 0, 10000);
+    const totalViews = links.reduce((sum, l) => sum + (l.totalViews || 0), 0);
+    const totalEarnings = links.reduce((sum, l) => sum + (l.earnings || 0), 0);
     const referralEarnings = req.user.referralEarnings || 0;
     const avgCPM = process.env.CPM_RATE || 0.40;
 
-    // Monthly chart data (current month)
-    const now = moment();
-    const startOfMonth = now.clone().startOf('month').toDate();
-    const endOfMonth = now.clone().endOf('month').toDate();
+    // Current month stats from pre-aggregated index
+    const currentMonth = moment().format('YYYY-MM');
+    const dailyStats = await Click.getDailyStatsByUser(userId, currentMonth);
 
-    const dailyClicks = await Click.aggregate([
-      {
-        $match: {
-          createdAt: { $gte: startOfMonth, $lte: endOfMonth }
-        }
-      },
-      {
-        $lookup: {
-          from: 'links',
-          localField: 'link',
-          foreignField: '_id',
-          as: 'linkData'
-        }
-      },
-      { $unwind: '$linkData' },
-      { $match: { 'linkData.user': userId } },
-      {
-        $group: {
-          _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
-          views: { $sum: 1 },
-          earnings: { $sum: '$earnings' }
-        }
-      },
-      { $sort: { _id: 1 } }
-    ]);
-
-    // Build chart arrays
-    const daysInMonth = now.daysInMonth();
+    // Build chart arrays for current month
+    const daysInMonth = moment().daysInMonth();
     const chartLabels = [];
     const chartViews = [];
     const chartEarnings = [];
 
     for (let d = 1; d <= daysInMonth; d++) {
-      const dateStr = now.clone().date(d).format('YYYY-MM-DD');
-      const found = dailyClicks.find(c => c._id === dateStr);
+      const dateStr = moment().date(d).format('YYYY-MM-DD');
+      // dailyStats._id is in DD-MM-YYYY
+      const parts = dateStr.split('-');
+      const ddmmyyyy = `${parts[2]}-${parts[1]}-${parts[0]}`;
+      const found = dailyStats.find(s => s._id === ddmmyyyy);
       chartLabels.push(dateStr);
       chartViews.push(found ? found.views : 0);
-      chartEarnings.push(found ? parseFloat(found.earnings.toFixed(4)) : 0);
+      chartEarnings.push(found ? parseFloat((found.earnings || 0).toFixed(4)) : 0);
     }
 
-    // Daily stats table
-    const statRows = await Click.aggregate([
-      {
-        $match: {
-          createdAt: { $gte: startOfMonth, $lte: endOfMonth }
-        }
-      },
-      {
-        $lookup: {
-          from: 'links',
-          localField: 'link',
-          foreignField: '_id',
-          as: 'linkData'
-        }
-      },
-      { $unwind: '$linkData' },
-      { $match: { 'linkData.user': userId } },
-      {
-        $group: {
-          _id: { $dateToString: { format: '%d-%m-%Y', date: '$createdAt' } },
-          views: { $sum: 1 },
-          earnings: { $sum: '$earnings' }
-        }
-      },
-      { $sort: { _id: -1 } },
-      { $limit: 30 }
-    ]);
-
     // Top 10 links
-    const topLinks = await Link.find({ user: userId })
-      .sort({ totalViews: -1 })
-      .limit(10);
+    const topLinks = await Link.findAllByUser(userId, {}, 0, 10000);
+    topLinks.sort((a, b) => (b.totalViews || 0) - (a.totalViews || 0));
+    const top10 = topLinks.slice(0, 10);
+
+    // Stat rows (last 30 days)
+    const statRows = dailyStats.slice(0, 30);
 
     res.render('dashboard', {
       title: 'Dashboard',
@@ -104,8 +55,8 @@ router.get('/', requireAuth, async (req, res) => {
       chartViews: JSON.stringify(chartViews),
       chartEarnings: JSON.stringify(chartEarnings),
       statRows,
-      topLinks,
-      currentMonth: now.format('MMMM YYYY'),
+      topLinks: top10,
+      currentMonth: moment().format('MMMM YYYY'),
       moment
     });
   } catch (err) {
