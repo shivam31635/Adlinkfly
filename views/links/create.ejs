@@ -1,0 +1,43 @@
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">
+        <i class="fas fa-plus-circle mr-2 text-primary"></i><strong>Create New Short Link</strong>
+      </div>
+      <div class="card-body">
+        <form action="/links/create" method="POST">
+          <div class="form-group">
+            <label for="originalUrl"><strong>Destination URL *</strong></label>
+            <input type="url" name="originalUrl" id="originalUrl" class="form-control form-control-lg"
+              placeholder="https://example.com/your-long-url-here" required>
+            <small class="form-text text-muted">Enter the full URL including https://</small>
+          </div>
+
+          <div class="form-group">
+            <label for="title">Link Title (optional)</label>
+            <input type="text" name="title" id="title" class="form-control"
+              placeholder="My awesome link">
+          </div>
+
+          <div class="form-group">
+            <label for="customCode">Custom Alias (optional)</label>
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text"><%= typeof siteUrl !== 'undefined' ? siteUrl : 'http://localhost:3000' %>/</span>
+              </div>
+              <input type="text" name="customCode" id="customCode" class="form-control"
+                placeholder="my-custom-alias" pattern="[a-zA-Z0-9\-_]+"
+                title="Only letters, numbers, hyphens and underscores">
+            </div>
+            <small class="form-text text-muted">Leave empty for auto-generated code</small>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg px-5">
+            <i class="fas fa-compress-arrows-alt mr-2"></i>Shorten Link
+          </button>
+          <a href="/links" class="btn btn-outline-secondary btn-lg ml-2">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

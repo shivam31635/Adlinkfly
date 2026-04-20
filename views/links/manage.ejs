@@ -1,0 +1,92 @@
+<!-- Search + Create -->
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <div><i class="fas fa-link mr-2 text-primary"></i><strong>All Links</strong></div>
+    <a href="/links/create" class="btn btn-sm btn-primary">
+      <i class="fas fa-plus mr-1"></i> Create Link
+    </a>
+  </div>
+  <div class="card-body border-bottom">
+    <form method="GET" action="/links" class="form-inline">
+      <input type="text" name="search" class="form-control mr-2" placeholder="Search by URL..." value="<%= search %>">
+      <button type="submit" class="btn btn-outline-primary">
+        <i class="fas fa-search"></i> Search
+      </button>
+      <% if (search) { %>
+        <a href="/links" class="btn btn-outline-secondary ml-2">Clear</a>
+      <% } %>
+    </form>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Short Link</th>
+            <th>Original URL</th>
+            <th>Views</th>
+            <th>Earnings</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (links.length === 0) { %>
+            <tr>
+              <td colspan="7" class="text-center py-5 text-muted">
+                <i class="fas fa-link fa-2x mb-3 d-block"></i>
+                No links found. <a href="/links/create">Create your first link!</a>
+              </td>
+            </tr>
+          <% } else { %>
+            <% links.forEach((link, i) => { %>
+              <tr>
+                <td><%= i + 1 %></td>
+                <td>
+                  <a href="/<%= link.shortCode %>" target="_blank" class="text-primary font-weight-bold">
+                    <%= siteUrl %>/<%= link.shortCode %>
+                  </a>
+                  <button class="btn btn-xs btn-outline-secondary ml-1 copy-btn" data-copy="<%= siteUrl %>/<%= link.shortCode %>">
+                    <i class="fas fa-copy"></i>
+                  </button>
+                </td>
+                <td class="text-truncate" style="max-width:200px;" title="<%= link.originalUrl %>">
+                  <%= link.originalUrl %>
+                </td>
+                <td><span class="badge badge-info"><%= link.totalViews %></span></td>
+                <td class="text-success font-weight-bold">$<%= link.earnings.toFixed(4) %></td>
+                <td><%= new Date(link.createdAt).toLocaleDateString() %></td>
+                <td>
+                  <a href="/links/<%= link._id %>/stats" class="btn btn-xs btn-outline-primary" title="Stats">
+                    <i class="fas fa-chart-bar"></i>
+                  </a>
+                  <form action="/links/<%= link._id %>?_method=DELETE" method="POST" class="d-inline"
+                        onsubmit="return confirm('Delete this link?')">
+                    <button type="submit" class="btn btn-xs btn-outline-danger" title="Delete">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <% if (totalPages > 1) { %>
+    <div class="card-footer">
+      <nav>
+        <ul class="pagination pagination-sm mb-0 justify-content-center">
+          <% for (let p = 1; p <= totalPages; p++) { %>
+            <li class="page-item <%= p === currentPage ? 'active' : '' %>">
+              <a class="page-link" href="/links?page=<%= p %><%= search ? '&search=' + search : '' %>"><%= p %></a>
+            </li>
+          <% } %>
+        </ul>
+      </nav>
+    </div>
+  <% } %>
+</div>

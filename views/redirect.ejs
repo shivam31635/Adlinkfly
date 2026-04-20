@@ -1,0 +1,131 @@
+<style>
+.redirect-body {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Segoe UI', sans-serif;
+}
+.redirect-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 40px;
+  max-width: 580px;
+  width: 95%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.redirect-logo {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #1abc9c;
+  margin-bottom: 20px;
+}
+.redirect-logo i { margin-right: 8px; }
+.redirect-dest {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 20px 0;
+  word-break: break-all;
+  font-size: 0.9rem;
+  color: #495057;
+  border-left: 4px solid #1abc9c;
+}
+.countdown-ring {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1abc9c, #3498db);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 20px auto;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: white;
+  box-shadow: 0 4px 20px rgba(26,188,156,0.4);
+}
+.redirect-btn {
+  display: none;
+  background: linear-gradient(135deg, #1abc9c, #16a085);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 14px 40px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  margin-top: 10px;
+  transition: transform 0.2s;
+}
+.redirect-btn:hover { transform: translateY(-2px); color: white; }
+.ad-placeholder {
+  background: #f8f9fa;
+  border: 2px dashed #dee2e6;
+  border-radius: 8px;
+  padding: 30px;
+  margin: 20px 0;
+  color: #adb5bd;
+  font-size: 0.85rem;
+}
+</style>
+
+<div class="redirect-body">
+  <div class="redirect-card">
+    <div class="redirect-logo">
+      <i class="fas fa-paper-plane"></i>AdLinkFly
+    </div>
+
+    <h5 class="text-dark mb-1">You are being redirected to:</h5>
+    <div class="redirect-dest">
+      <i class="fas fa-external-link-alt mr-2 text-muted"></i>
+      <%= link.originalUrl.substring(0, 80) %><%= link.originalUrl.length > 80 ? '...' : '' %>
+    </div>
+
+    <!-- Ad space -->
+    <div class="ad-placeholder">
+      <i class="fas fa-ad fa-2x mb-2 d-block"></i>
+      Advertisement
+    </div>
+
+    <div class="countdown-ring" id="countdown"><%= countdown %></div>
+    <p class="text-muted" id="countdownText">Please wait <span id="secText"><%= countdown %></span> seconds...</p>
+
+    <a href="#" class="redirect-btn" id="continueBtn">
+      <i class="fas fa-arrow-right mr-2"></i>Continue to Destination
+    </a>
+  </div>
+</div>
+
+<script>
+  let sec = <%= countdown %>;
+  const countEl = document.getElementById('countdown');
+  const secEl = document.getElementById('secText');
+  const btn = document.getElementById('continueBtn');
+  const textEl = document.getElementById('countdownText');
+  let destUrl = null;
+
+  // Pre-fetch the destination and record click
+  fetch('/track/<%= shortCode %>', { method: 'POST' })
+    .then(r => r.json())
+    .then(d => { destUrl = d.url; });
+
+  const timer = setInterval(() => {
+    sec--;
+    countEl.textContent = sec;
+    if (secEl) secEl.textContent = sec;
+    if (sec <= 0) {
+      clearInterval(timer);
+      textEl.textContent = 'Click the button to continue:';
+      btn.style.display = 'inline-block';
+      btn.href = destUrl || '<%= link.originalUrl %>';
+      // Auto redirect after 1 more second
+      setTimeout(() => {
+        window.location.href = destUrl || '<%= link.originalUrl %>';
+      }, 1200);
+    }
+  }, 1000);
+</script>

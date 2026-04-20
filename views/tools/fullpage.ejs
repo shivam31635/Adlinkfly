@@ -1,0 +1,44 @@
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <div class="card api-token-card mb-4">
+      <div class="card-body">
+        <h5><i class="fas fa-key mr-2"></i>Your API Token:</h5>
+        <div class="input-group mt-2">
+          <input type="text" class="form-control" value="<%= apiToken %>" readonly>
+          <div class="input-group-append">
+            <button class="btn btn-light copy-btn" data-copy="<%= apiToken %>">
+              <i class="fas fa-copy"></i> Copy
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <i class="fas fa-file-code mr-2 text-primary"></i><strong>Full Page Script</strong>
+      </div>
+      <div class="card-body">
+        <p>Add this JavaScript snippet to your website. Every link clicked will be automatically shortened and monetized.</p>
+        <div class="form-group">
+          <label><strong>Copy this script and paste it before <code>&lt;/body&gt;</code> tag:</strong></label>
+          <textarea class="form-control font-monospace" rows="8" readonly id="scriptCode"><script>
+(function() {
+  var token = '<%= apiToken %>';
+  var siteUrl = '<%= siteUrl %>';
+  document.querySelectorAll('a[href]').forEach(function(link) {
+    var href = link.href;
+    if (href && href.startsWith('http') && !href.startsWith(siteUrl)) {
+      link.href = siteUrl + '/api/v2?api=' + token + '&url=' + encodeURIComponent(href) + '&type=1';
+    }
+  });
+})();
+</script></textarea>
+        </div>
+        <button class="btn btn-primary copy-btn" data-copy-target="#scriptCode">
+          <i class="fas fa-copy mr-2"></i>Copy Script
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

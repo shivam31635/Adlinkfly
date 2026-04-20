@@ -1,0 +1,99 @@
+<!-- Balance Card -->
+<div class="row mb-4">
+  <div class="col-md-4">
+    <div class="stat-card stat-card-teal">
+      <div class="stat-card-inner">
+        <div class="stat-card-value">$<%= balance %></div>
+        <div class="stat-card-label">Available Balance</div>
+      </div>
+      <div class="stat-card-icon"><i class="fas fa-wallet"></i></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card stat-card-orange">
+      <div class="stat-card-inner">
+        <div class="stat-card-value">$<%= minWithdrawal %></div>
+        <div class="stat-card-label">Minimum Withdrawal</div>
+      </div>
+      <div class="stat-card-icon"><i class="fas fa-arrow-down"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">
+        <i class="fas fa-money-bill-wave mr-2 text-primary"></i><strong>Request Withdrawal</strong>
+      </div>
+      <div class="card-body">
+        <form action="/withdraw" method="POST">
+          <div class="form-group">
+            <label>Amount ($)</label>
+            <input type="number" name="amount" class="form-control" step="0.01"
+              min="<%= minWithdrawal %>" max="<%= balance %>"
+              placeholder="Enter amount (min $<%= minWithdrawal %>)" required>
+          </div>
+          <div class="form-group">
+            <label>Payment Method</label>
+            <select name="method" class="form-control" required>
+              <option value="">-- Select Method --</option>
+              <option value="PayPal">PayPal</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Payoneer">Payoneer</option>
+              <option value="UPI">UPI</option>
+              <option value="Paytm">Paytm</option>
+              <option value="Crypto">Cryptocurrency</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Account Details</label>
+            <input type="text" name="accountDetails" class="form-control"
+              placeholder="Your PayPal email / Account number..." required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block"
+            onclick="return confirm('Submit withdrawal request?')">
+            <i class="fas fa-paper-plane mr-2"></i>Submit Request
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header">
+        <i class="fas fa-history mr-2 text-primary"></i><strong>Withdrawal History</strong>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>Date</th><th>Amount</th><th>Method</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <% if (withdrawals.length === 0) { %>
+              <tr><td colspan="4" class="text-center py-4 text-muted">No withdrawal requests yet</td></tr>
+            <% } else { %>
+              <% withdrawals.forEach(w => { %>
+                <tr>
+                  <td><%= new Date(w.createdAt).toLocaleDateString() %></td>
+                  <td class="font-weight-bold text-success">$<%= w.amount.toFixed(2) %></td>
+                  <td><%= w.method %></td>
+                  <td>
+                    <% if (w.status === 'approved') { %>
+                      <span class="badge badge-success">Approved</span>
+                    <% } else if (w.status === 'rejected') { %>
+                      <span class="badge badge-danger">Rejected</span>
+                    <% } else { %>
+                      <span class="badge badge-warning">Pending</span>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

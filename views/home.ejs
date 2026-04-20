@@ -1,0 +1,36 @@
+<div class="home-hero">
+  <div class="home-hero-inner">
+    <div class="auth-logo mb-4">
+      <i class="fas fa-paper-plane" style="font-size:2.5rem;color:#1abc9c;"></i>
+      <span style="font-size:2rem;font-weight:700;color:#fff;margin-left:10px;">AdLinkFly</span>
+    </div>
+    <h1 class="home-title">Earn Money by Sharing Links</h1>
+    <p class="home-subtitle">Shorten your links, share them and earn money for every visitor.</p>
+    <div class="home-shorten-box">
+      <form action="/links/create" method="GET" class="d-flex">
+        <input type="text" class="form-control form-control-lg" placeholder="Paste your long URL here..." id="homeUrl">
+        <button type="button" class="btn btn-home-shorten ml-2" onclick="window.location='/register'">
+          <i class="fas fa-compress-arrows-alt mr-2"></i>Shorten
+        </button>
+      </form>
+    </div>
+    <div class="home-actions mt-4">
+      <a href="/register" class="btn btn-home-register mr-3"><i class="fas fa-user-plus mr-2"></i>Get Started Free</a>
+      <a href="/login" class="btn btn-home-login"><i class="fas fa-sign-in-alt mr-2"></i>Login</a>
+    </div>
+    <div class="home-stats mt-5">
+      <div class="home-stat-item">
+        <div class="home-stat-num">$0.40</div>
+        <div class="home-stat-label">Average CPM</div>
+      </div>
+      <div class="home-stat-item">
+        <div class="home-stat-num">$5</div>
+        <div class="home-stat-label">Min Withdrawal</div>
+      </div>
+      <div class="home-stat-item">
+        <div class="home-stat-num">20%</div>
+        <div class="home-stat-label">Referral Rate</div>
+      </div>
+    </div>
+  </div>
+</div>

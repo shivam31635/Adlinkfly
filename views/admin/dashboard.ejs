@@ -1,0 +1,93 @@
+<!-- Stat Cards -->
+<div class="row stat-cards">
+  <div class="col-lg-3 col-md-6">
+    <div class="stat-card stat-card-blue">
+      <div class="stat-card-inner">
+        <div class="stat-card-value"><%= totalUsers %></div>
+        <div class="stat-card-label">Total Users</div>
+      </div>
+      <div class="stat-card-icon"><i class="fas fa-users"></i></div>
+    </div>
+  </div>
+  <div class="col-lg-3 col-md-6">
+    <div class="stat-card stat-card-orange">
+      <div class="stat-card-inner">
+        <div class="stat-card-value"><%= totalLinks %></div>
+        <div class="stat-card-label">Total Links</div>
+      </div>
+      <div class="stat-card-icon"><i class="fas fa-link"></i></div>
+    </div>
+  </div>
+  <div class="col-lg-3 col-md-6">
+    <div class="stat-card stat-card-teal">
+      <div class="stat-card-inner">
+        <div class="stat-card-value"><%= totalClicks %></div>
+        <div class="stat-card-label">Total Clicks</div>
+      </div>
+      <div class="stat-card-icon"><i class="fas fa-mouse-pointer"></i></div>
+    </div>
+  </div>
+  <div class="col-lg-3 col-md-6">
+    <div class="stat-card stat-card-red">
+      <div class="stat-card-inner">
+        <div class="stat-card-value">$<%= totalEarnings %></div>
+        <div class="stat-card-label">Total Paid Out</div>
+      </div>
+      <div class="stat-card-icon"><i class="fas fa-dollar-sign"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-2 mb-4">
+  <div class="col-md-3">
+    <a href="/admin/withdrawals?status=pending" class="btn btn-warning btn-block">
+      <i class="fas fa-clock mr-2"></i>Pending Withdrawals
+      <span class="badge badge-dark ml-1"><%= pendingWithdrawals %></span>
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a href="/admin/users" class="btn btn-primary btn-block">
+      <i class="fas fa-users mr-2"></i>Manage Users
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a href="/admin/links" class="btn btn-info btn-block">
+      <i class="fas fa-link mr-2"></i>Manage Links
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a href="/admin/settings" class="btn btn-secondary btn-block">
+      <i class="fas fa-cog mr-2"></i>Site Settings
+    </a>
+  </div>
+</div>
+
+<!-- Recent Users -->
+<div class="card">
+  <div class="card-header">
+    <i class="fas fa-user-plus mr-2 text-primary"></i><strong>Recent Users</strong>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr><th>Username</th><th>Email</th><th>Balance</th><th>Joined</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <% recentUsers.forEach(u => { %>
+          <tr>
+            <td><strong><%= u.username %></strong></td>
+            <td><%= u.email %></td>
+            <td class="text-success">$<%= u.balance.toFixed(4) %></td>
+            <td><%= new Date(u.createdAt).toLocaleDateString() %></td>
+            <td>
+              <span class="badge badge-<%= u.isActive ? 'success' : 'danger' %>">
+                <%= u.isActive ? 'Active' : 'Suspended' %>
+              </span>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>

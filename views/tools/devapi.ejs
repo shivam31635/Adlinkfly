@@ -1,0 +1,81 @@
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <div class="card api-token-card mb-4">
+      <div class="card-body">
+        <h5><i class="fas fa-key mr-2"></i>Your API Token:</h5>
+        <div class="input-group mt-2">
+          <input type="text" class="form-control" value="<%= apiToken %>" readonly id="apiToken">
+          <div class="input-group-append">
+            <button class="btn btn-light copy-btn" data-copy="<%= apiToken %>">
+              <i class="fas fa-copy"></i> Copy
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header"><strong><i class="fas fa-code mr-2 text-primary"></i>API Endpoint</strong></div>
+      <div class="card-body">
+        <p>Base URL: <code><%= siteUrl %>/api/v2</code></p>
+        <table class="table table-bordered">
+          <thead><tr><th>Parameter</th><th>Description</th><th>Required</th></tr></thead>
+          <tbody>
+            <tr><td><code>api</code></td><td>Your API token</td><td><span class="badge badge-danger">Yes</span></td></tr>
+            <tr><td><code>url</code></td><td>The destination URL to shorten</td><td><span class="badge badge-danger">Yes</span></td></tr>
+            <tr><td><code>alias</code></td><td>Custom alias (optional)</td><td><span class="badge badge-secondary">No</span></td></tr>
+            <tr><td><code>type</code></td><td>0 = no ads, 1 = with ads (default)</td><td><span class="badge badge-secondary">No</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header"><strong>Example Request</strong></div>
+      <div class="card-body">
+        <pre class="bg-light p-3 rounded"><code>GET <%= siteUrl %>/api/v2?api=<%= apiToken %>&url=https://example.com</code></pre>
+        <h6 class="mt-4">Success Response:</h6>
+        <pre class="bg-light p-3 rounded"><code>{
+  "status": "success",
+  "shortenedUrl": "<%= siteUrl %>/AbCd3F",
+  "shortCode": "AbCd3F",
+  "originalUrl": "https://example.com",
+  "type": "interstitial"
+}</code></pre>
+        <h6 class="mt-4">Error Response:</h6>
+        <pre class="bg-light p-3 rounded"><code>{
+  "status": "error",
+  "message": "Invalid API token"
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><strong>Try the API</strong></div>
+      <div class="card-body">
+        <div class="form-group">
+          <label>URL to shorten</label>
+          <input type="url" id="tryUrl" class="form-control" placeholder="https://example.com">
+        </div>
+        <button class="btn btn-primary" id="tryApiBtn">
+          <i class="fas fa-play mr-2"></i>Send Request
+        </button>
+        <pre id="apiResult" class="bg-light p-3 rounded mt-3 d-none"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% var script = `
+<script>
+  document.getElementById('tryApiBtn').addEventListener('click', async function() {
+    const url = document.getElementById('tryUrl').value;
+    if (!url) return alert('Please enter a URL');
+    const res = await fetch('/api/v2?api=<%= apiToken %>&url=' + encodeURIComponent(url));
+    const data = await res.json();
+    const el = document.getElementById('apiResult');
+    el.textContent = JSON.stringify(data, null, 2);
+    el.classList.remove('d-none');
+  });
+<\/script>
+`; %>

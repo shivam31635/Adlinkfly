@@ -1,0 +1,80 @@
+<!-- Status Filter -->
+<div class="card mb-4">
+  <div class="card-body py-2">
+    <div class="btn-group">
+      <a href="/admin/withdrawals?status=pending"
+        class="btn btn-sm btn-<%= status === 'pending' ? 'warning' : 'outline-warning' %>">
+        <i class="fas fa-clock mr-1"></i>Pending
+      </a>
+      <a href="/admin/withdrawals?status=approved"
+        class="btn btn-sm btn-<%= status === 'approved' ? 'success' : 'outline-success' %>">
+        <i class="fas fa-check mr-1"></i>Approved
+      </a>
+      <a href="/admin/withdrawals?status=rejected"
+        class="btn btn-sm btn-<%= status === 'rejected' ? 'danger' : 'outline-danger' %>">
+        <i class="fas fa-times mr-1"></i>Rejected
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <i class="fas fa-money-bill-wave mr-2 text-primary"></i>
+    <strong><%= status.charAt(0).toUpperCase() + status.slice(1) %> Withdrawals</strong>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>User</th><th>Amount</th><th>Method</th>
+            <th>Account</th><th>Date</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (withdrawals.length === 0) { %>
+            <tr><td colspan="7" class="text-center py-4 text-muted">
+              No <%= status %> withdrawals
+            </td></tr>
+          <% } else { %>
+            <% withdrawals.forEach(w => { %>
+              <tr>
+                <td>
+                  <strong><%= w.user ? w.user.username : 'Deleted' %></strong><br>
+                  <small class="text-muted"><%= w.user ? w.user.email : '' %></small>
+                </td>
+                <td class="text-success font-weight-bold">$<%= w.amount.toFixed(2) %></td>
+                <td><span class="badge badge-secondary"><%= w.method %></span></td>
+                <td class="text-truncate" style="max-width:150px;"><%= w.accountDetails %></td>
+                <td><%= new Date(w.createdAt).toLocaleDateString() %></td>
+                <td>
+                  <span class="badge badge-<%= w.status === 'approved' ? 'success' : w.status === 'rejected' ? 'danger' : 'warning' %>">
+                    <%= w.status %>
+                  </span>
+                </td>
+                <td>
+                  <% if (w.status === 'pending') { %>
+                    <form action="/admin/withdrawals/<%= w._id %>/approve" method="POST" class="d-inline">
+                      <button class="btn btn-xs btn-success" title="Approve">
+                        <i class="fas fa-check"></i> Approve
+                      </button>
+                    </form>
+                    <form action="/admin/withdrawals/<%= w._id %>/reject" method="POST" class="d-inline"
+                      onsubmit="return confirm('Reject and refund this withdrawal?')">
+                      <button class="btn btn-xs btn-danger" title="Reject">
+                        <i class="fas fa-times"></i> Reject
+                      </button>
+                    </form>
+                  <% } else { %>
+                    <span class="text-muted">—</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

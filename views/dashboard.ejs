@@ -1,0 +1,156 @@
+<!-- Stat Cards -->
+<div class="row stat-cards">
+  <div class="col-lg-3 col-md-6 col-sm-6">
+    <div class="stat-card stat-card-orange">
+      <div class="stat-card-inner">
+        <div class="stat-card-value"><%= totalViews.toLocaleString() %></div>
+        <div class="stat-card-label">Total Views</div>
+      </div>
+      <div class="stat-card-icon"><i class="fas fa-chart-bar"></i></div>
+    </div>
+  </div>
+  <div class="col-lg-3 col-md-6 col-sm-6">
+    <div class="stat-card stat-card-teal">
+      <div class="stat-card-inner">
+        <div class="stat-card-value">$<%= totalEarnings %></div>
+        <div class="stat-card-label">Total Earnings</div>
+      </div>
+      <div class="stat-card-icon"><i class="fas fa-piggy-bank"></i></div>
+    </div>
+  </div>
+  <div class="col-lg-3 col-md-6 col-sm-6">
+    <div class="stat-card stat-card-green">
+      <div class="stat-card-inner">
+        <div class="stat-card-value">$<%= referralEarnings %></div>
+        <div class="stat-card-label">Referral Earnings</div>
+      </div>
+      <div class="stat-card-icon"><i class="fas fa-exchange-alt"></i></div>
+    </div>
+  </div>
+  <div class="col-lg-3 col-md-6 col-sm-6">
+    <div class="stat-card stat-card-red">
+      <div class="stat-card-inner">
+        <div class="stat-card-value">$<%= avgCPM %></div>
+        <div class="stat-card-label">Average CPM</div>
+      </div>
+      <div class="stat-card-icon"><i class="fas fa-dollar-sign"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- Statistics Chart -->
+<div class="card mt-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <div><i class="fas fa-chart-line mr-2 text-primary"></i><strong>Statistics</strong></div>
+    <span class="badge badge-secondary"><%= currentMonth %></span>
+  </div>
+  <div class="card-body">
+    <canvas id="statsChart" height="100"></canvas>
+  </div>
+</div>
+
+<!-- Daily Stats Table -->
+<div class="card mt-4">
+  <div class="card-header">
+    <i class="fas fa-table mr-2 text-primary"></i><strong>Daily Statistics</strong>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Views</th>
+            <th>Link Earnings</th>
+            <th>Referral Earnings</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (statRows.length === 0) { %>
+            <tr><td colspan="4" class="text-center text-muted py-4">No data for this month</td></tr>
+          <% } else { %>
+            <% statRows.forEach(row => { %>
+              <tr>
+                <td><%= row._id %></td>
+                <td><%= row.views %></td>
+                <td>$<%= row.earnings.toFixed(4) %></td>
+                <td>$0.00</td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Top 10 Links -->
+<div class="card mt-4">
+  <div class="card-header">
+    <i class="fas fa-trophy mr-2 text-warning"></i><strong>Top 10 Links</strong>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Link</th>
+            <th>Views</th>
+            <th>Link Earnings</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (topLinks.length === 0) { %>
+            <tr><td colspan="3" class="text-center text-muted py-4">No links yet. <a href="/links/create">Create one!</a></td></tr>
+          <% } else { %>
+            <% topLinks.forEach(link => { %>
+              <tr>
+                <td>
+                  <a href="/links/<%= link._id %>/stats">
+                    <i class="fas fa-link mr-2 text-primary"></i>
+                    <%= link.title || link.originalUrl.substring(0, 60) %>
+                  </a>
+                </td>
+                <td><%= link.totalViews %></td>
+                <td>$<%= link.earnings.toFixed(4) %></td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<% var script = `
+<script>
+  const ctx = document.getElementById('statsChart').getContext('2d');
+  const labels = <%- chartLabels %>;
+  const viewsData = <%- chartViews %>;
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Views',
+        data: viewsData,
+        borderColor: '#3498db',
+        backgroundColor: 'rgba(52,152,219,0.08)',
+        borderWidth: 2,
+        pointBackgroundColor: '#3498db',
+        pointRadius: 4,
+        tension: 0.2,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: true } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+<\/script>
+`; %>

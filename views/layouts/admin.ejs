@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title + ' - Admin' : 'Admin' %> | AdLinkFly</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="sidebar-mini">
+<div class="wrapper">
+
+  <!-- Admin Sidebar -->
+  <nav class="main-sidebar admin-sidebar">
+    <div class="sidebar-brand" style="background:#c0392b;">
+      <a href="/admin">
+        <i class="fas fa-shield-alt" style="color:#fff;"></i>
+        <span style="color:#fff;">Admin Panel</span>
+      </a>
+    </div>
+
+    <div class="new-link-btn">
+      <a href="/dashboard" class="btn-new-link">
+        <i class="fas fa-arrow-left"></i> Back to Site
+      </a>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="<%= title === 'Admin Dashboard' ? 'active' : '' %>">
+        <a href="/admin"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a>
+      </li>
+      <li class="<%= title === 'Manage Users' ? 'active' : '' %>">
+        <a href="/admin/users"><i class="fas fa-users"></i> <span>Users</span></a>
+      </li>
+      <li class="<%= title === 'All Links' ? 'active' : '' %>">
+        <a href="/admin/links"><i class="fas fa-link"></i> <span>Links</span></a>
+      </li>
+      <li class="<%= title === 'Withdrawal Requests' ? 'active' : '' %>">
+        <a href="/admin/withdrawals"><i class="fas fa-money-bill-wave"></i> <span>Withdrawals</span></a>
+      </li>
+      <li class="<%= title === 'Site Settings' ? 'active' : '' %>">
+        <a href="/admin/settings"><i class="fas fa-cog"></i> <span>Settings</span></a>
+      </li>
+      <li><a href="/logout"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+    </ul>
+  </nav>
+
+  <!-- Content -->
+  <div class="content-wrapper">
+    <header class="main-header" style="background:#c0392b;">
+      <div class="header-left">
+        <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+      </div>
+      <div class="header-right">
+        <span style="color:rgba(255,255,255,0.8);font-size:13px;">
+          <i class="fas fa-user-shield mr-1"></i>Administrator
+        </span>
+        <div class="header-user-avatar" style="background:#922b21;">A</div>
+      </div>
+    </header>
+
+    <div class="main-content">
+      <div class="page-header">
+        <h1 class="page-title"><%= typeof title !== 'undefined' ? title : '' %></h1>
+        <div class="breadcrumb-wrapper">
+          <i class="fas fa-shield-alt"></i>
+          <a href="/admin" style="color:#c0392b;">Admin</a>
+          <% if (typeof title !== 'undefined' && title !== 'Admin Dashboard') { %>
+            <span class="breadcrumb-sep">></span>
+            <span><%= title %></span>
+          <% } %>
+        </div>
+      </div>
+
+      <% if (typeof success_msg !== 'undefined' && success_msg && success_msg.length > 0) { %>
+        <div class="alert alert-success alert-dismissible fade show">
+          <i class="fas fa-check-circle mr-2"></i><%= success_msg %>
+          <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+        </div>
+      <% } %>
+      <% if (typeof error_msg !== 'undefined' && error_msg && error_msg.length > 0) { %>
+        <div class="alert alert-danger alert-dismissible fade show">
+          <i class="fas fa-exclamation-circle mr-2"></i><%= error_msg %>
+          <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+        </div>
+      <% } %>
+
+      <%- body %>
+    </div>
+
+    <footer class="main-footer">
+      <p>AdLinkFly Admin Panel &copy; <%= new Date().getFullYear() %></p>
+    </footer>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

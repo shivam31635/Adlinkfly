@@ -1,0 +1,47 @@
+<div class="card">
+  <div class="card-header">
+    <i class="fas fa-link mr-2 text-primary"></i><strong>All Links</strong>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr><th>Short Code</th><th>Owner</th><th>Destination</th><th>Views</th><th>Earnings</th><th>Created</th></tr>
+        </thead>
+        <tbody>
+          <% if (links.length === 0) { %>
+            <tr><td colspan="6" class="text-center py-4 text-muted">No links found</td></tr>
+          <% } else { %>
+            <% links.forEach(link => { %>
+              <tr>
+                <td>
+                  <a href="/<%= link.shortCode %>" target="_blank" class="font-weight-bold text-primary">
+                    <%= link.shortCode %>
+                  </a>
+                </td>
+                <td><%= link.user ? link.user.username : 'Deleted' %></td>
+                <td class="text-truncate" style="max-width:200px;" title="<%= link.originalUrl %>">
+                  <%= link.originalUrl %>
+                </td>
+                <td><span class="badge badge-info"><%= link.totalViews %></span></td>
+                <td class="text-success">$<%= link.earnings.toFixed(4) %></td>
+                <td><%= new Date(link.createdAt).toLocaleDateString() %></td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <% if (totalPages > 1) { %>
+    <div class="card-footer">
+      <nav><ul class="pagination pagination-sm mb-0 justify-content-center">
+        <% for (let p = 1; p <= totalPages; p++) { %>
+          <li class="page-item <%= p === currentPage ? 'active' : '' %>">
+            <a class="page-link" href="/admin/links?page=<%= p %>"><%= p %></a>
+          </li>
+        <% } %>
+      </ul></nav>
+    </div>
+  <% } %>
+</div>

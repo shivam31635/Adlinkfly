@@ -1,0 +1,73 @@
+<div class="row">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">
+        <i class="fas fa-compress-arrows-alt mr-2 text-primary"></i><strong>Mass Shrinker</strong>
+      </div>
+      <div class="card-body">
+        <p class="text-muted">Enter up to 50 URLs (one per line) and we'll shorten them all at once.</p>
+        <form action="/tools/mass" method="POST">
+          <div class="form-group">
+            <label>URLs (one per line)</label>
+            <textarea name="urls" class="form-control" rows="12"
+              placeholder="https://example.com/page1&#10;https://example.com/page2&#10;https://example.com/page3" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">
+            <i class="fas fa-compress-arrows-alt mr-2"></i>Shorten All
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <% if (results && results.length > 0) { %>
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <div><i class="fas fa-list mr-2 text-success"></i><strong>Results</strong></div>
+        <button class="btn btn-sm btn-outline-secondary" id="copyAll">
+          <i class="fas fa-copy mr-1"></i>Copy All
+        </button>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Original URL</th><th>Short URL</th></tr></thead>
+          <tbody>
+            <% results.forEach(r => { %>
+              <tr>
+                <td class="text-truncate" style="max-width:150px;" title="<%= r.original %>">
+                  <%= r.original %>
+                </td>
+                <td>
+                  <% if (r.error) { %>
+                    <span class="text-danger"><%= r.error %></span>
+                  <% } else { %>
+                    <a href="<%= r.short %>" target="_blank" class="short-link"><%= r.short %></a>
+                    <button class="btn btn-xs btn-outline-secondary copy-btn ml-1" data-copy="<%= r.short %>">
+                      <i class="fas fa-copy"></i>
+                    </button>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<% if (results && results.length > 0) { %>
+<% var script = `
+<script>
+  document.getElementById('copyAll').addEventListener('click', function() {
+    const links = Array.from(document.querySelectorAll('.short-link')).map(a => a.href).join('\\n');
+    navigator.clipboard.writeText(links).then(() => {
+      this.innerHTML = '<i class="fas fa-check mr-1"></i>Copied!';
+      setTimeout(() => { this.innerHTML = '<i class="fas fa-copy mr-1"></i>Copy All'; }, 2000);
+    });
+  });
+<\/script>
+`; %>
+<% } %>
