@@ -1,0 +1,8 @@
+.admin-sidebar .sidebar-menu li a:hover,
+.admin-sidebar .sidebar-menu li.active > a {
+  border-left-color: #e74c3c;
+}
+.admin-sidebar .sidebar-menu li a:hover i:first-child,
+.admin-sidebar .sidebar-menu li.active > a i:first-child {
+  color: #e74c3c;
+}
